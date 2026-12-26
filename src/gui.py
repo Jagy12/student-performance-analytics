@@ -116,28 +116,31 @@ def show_topper():
 window = Tk()
 window.state("zoomed")
 window.minsize(1200,700)
+window.configure(bg="#F4F6F9")
 
 window.title('STUDENT PERFORMANCE ANALYTICS SYSTEM')
 
 ## FRAMES 👇
 
 head_frame = Frame(window,
-                   relief='solid')
+                   bg="#FFFFFF",
+                   height=70)
 left_frame = Frame(window,
-                   bd=2,
-                   relief='solid')
+                   bg="#1F2937" ,
+                   width=250)
 right_frame = Frame(window,
-                   bd=2,
-                   relief='solid')
+                   bg="#F4F6F9")
 
 ## SUB FRAME 👇
 
 analysis_frame = Frame(right_frame,
-                       bd=2,
+                       bg='#FFFFFF',
+                       bd=1,
                        relief='solid')
 
 visualize_frame = Frame(right_frame,
-                       bd=2,
+                       bg='#FFFFFF',
+                       bd=1,
                        relief='solid')
 
 ## FRAME PLACEMENT👇
@@ -163,8 +166,21 @@ right_frame.grid(column=1,
 analysis_frame.grid_columnconfigure(0, weight=1)
 analysis_frame.grid_rowconfigure(1, weight=1)
 
-analysis_frame.grid(column=0,row=1, sticky="nsew")
-visualize_frame.grid(column=1,row=1, sticky="nsew")
+analysis_frame.grid(
+    column=0,
+    row=1,
+    sticky="nsew",
+    padx=10,
+    pady=10
+)
+
+visualize_frame.grid(
+    column=1,
+    row=1,
+    sticky="nsew",
+    padx=10,
+    pady=10
+)
 
 visualize_frame.grid_columnconfigure(0, weight=1)
 visualize_frame.grid_rowconfigure(1, weight=1)
@@ -179,7 +195,9 @@ window.grid_columnconfigure(1,weight=1)
 
 heading = Label(head_frame,
               text=' Student Performance Analytics System',
-              font=("Arial", 18, "bold"))
+              font=("Segoe UI", 22, "bold"),
+              bg="#FFFFFF",
+              fg="#111827")
 
 heading.grid(column=0,
              row=0,
@@ -190,9 +208,9 @@ heading.grid(column=0,
 
 menu = Label(left_frame,
               text=' MENU',
-              font=("Arial", 14, "bold"),
-              padx=10,
-              pady=10)
+              font=('Segoe UI', 16, 'bold'),
+              bg='#1F2937',
+              fg="white")
 
 menu.grid(column=0,row=0)
 
@@ -209,19 +227,28 @@ output_label.grid(column=0,
 
 analysis = Label(analysis_frame,
                  text='Analysis',
-                 font=('Arial', 14, 'bold'))
+                 font=("Segoe UI", 14, "bold"),
+                 bg='#FFFFFF',
+                 fg='#111827')
 analysis.grid(column=0, row=0)
 
 visualize = Label(visualize_frame,
                  text='Visualization',
-                 font=('Arial', 14, 'bold'))
+                 font=("Segoe UI", 14, "bold"),
+                 bg='#FFFFFF',
+                 fg='#111827')
 visualize.grid(column=0, row=0)
+
 
 
 ## TEXT WIDGET👇
 
 output = Text(
-    analysis_frame
+    analysis_frame,
+    font=("Consolas", 11),
+    bg="white",
+    fg="#111827",
+    relief='flat'
 )
 output.grid(column=0,
             row=1,
@@ -234,8 +261,14 @@ output.config(font=("Consolas", 11))
 student_per_dept_button = Button(left_frame,
                  text= 'Students per Department',
                  command=show_students_per_department,
-                 fg = 'Black',
-                 width=25
+                 bg='#2563EB',
+                 fg = 'white',
+                 activebackground='#1D4ED8',
+                 activeforeground='white',
+                 font=("Segoe UI", 11),
+                 relief='flat',
+                 width=25,
+                 cursor='hand2'
                  )
 student_per_dept_button.grid(column=0,
                              row=1,
