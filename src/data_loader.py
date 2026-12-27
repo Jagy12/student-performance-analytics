@@ -1,36 +1,49 @@
-import pandas as pd
-from database import get_connection
 
-conn = get_connection()
+import pandas as pd
+from .database import get_engine
+
+
+# Create SQLAlchemy engine
+engine = get_engine()
+
 
 def load_departments():
-    return pd.read_sql(
+    return pd.read_sql_query(
         "SELECT * FROM Departments",
-        conn
+        con=engine
     )
 
+
 def load_students():
-    return pd.read_sql(
+    return pd.read_sql_query(
         "SELECT * FROM Students",
-        conn
+        con=engine
     )
+
+
 def load_subjects():
-    return pd.read_sql(
+    return pd.read_sql_query(
         "SELECT * FROM Subjects",
-        conn
+        con=engine
     )
-def student_subjects():
-    return pd.read_sql(
+
+
+def load_student_subjects():
+    return pd.read_sql_query(
         "SELECT * FROM Student_Subjects",
-        conn
+        con=engine
     )
+
+
 def load_marks():
-    return pd.read_sql(
+    return pd.read_sql_query(
         "SELECT * FROM Marks",
-        conn
+        con=engine
     )
+
+
 def load_attendance():
-    return pd.read_sql(
+    return pd.read_sql_query(
         "SELECT * FROM Attendance",
-        conn
+        con=engine
     )
