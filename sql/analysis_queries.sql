@@ -438,27 +438,119 @@ SELECT
     department_name,
     COUNT(*) AS total_students,
     COUNT(CASE WHEN result = 'Pass' THEN 1 END) AS passed_students,
-    ROUND(COUNT(CASE WHEN result = 'Pass' THEN 1 END) * 100.0 / COUNT(*),2)  AS pass_percenatge
-    FROM Student_Averages
-    GROUP BY department_name;
+    ROUND(
+        COUNT(CASE WHEN result = 'Pass' THEN 1 END) * 100.0 / COUNT(*),
+        2
+    ) AS pass_percentage
+FROM Student_Averages
+GROUP BY department_id, department_name
+ORDER BY pass_percentage DESC;
 
+## Q17: Find students whose marks have improved or declined compared with the previous subject
 
+WITH Previous_Marks AS(
+    SELECT
+        s.student_id,
+        s.student_name,
+        m.marks,
+        sub.subject_id,
+        sub.subject_name,
+        LAG(m.marks) OVER(PARTITION BY s.student_id ORDER BY sub.subject_id) AS previous_marks
 
+    FROM Students s
+    JOIN marks m
+    ON s.student_id = m.student_id
+    JOIN Subjects sub
+    ON m.subject_id = sub.subject_id
+)
+SELECT
+    student_id,
+    student_name,
+    subject_name,
+    marks,
+    previous_marks,
+    (marks - previous_marks) AS marks_difference,
+CASE
+    WHEN previous_marks IS NULL THEN 'No Previous Record'
+    WHEN (marks - previous_marks) > 0 THEN "Improved"
+    WHEN (marks - previous_marks) < 0 THEN "Declined"
+    ELSE "No Change"
+END AS performance_status
 
+FROM Previous_Marks;
 
+## 18: Find the students who scored the highest marks in each subject.
 
+WITH Top_performer AS(
+    SELECT 
+        sub.subject_id,
+        sub.subject_name,
+        s.student_id,
+        s.student_name,
+        m.marks,
+        DENSE_RANK() OVER(PARTITION BY sub.subject_id ORDER BY m.marks DESC) AS top_performer_rank
 
+FROM Students s
+JOIN Marks m
+on s.student_id = m.student_id
+JOIN Subjects sub
+ON m.subject_id = sub.subject_id
+)
+SELECT 
+    subject_name,
+    student_id,
+    student_name,
+    marks,
+    top_performer_rank
+FROm Top_performer
+WHERE top_performer_rank = 1;
 
+## Q19: Identify departments where average marks are above the overall average marks.
 
+SELECT 
+    d.department_id,
+    d.department_name,
+    ROUND(AVG(m.marks),2) AS department_average,
+    (SELECT ROUND(AVG(marks), 2) FROM Marks) AS overall_average
+FROM Students s
+JOIN Departments d
+ON s.department_id = d.department_id
+JOIN Marks m
+ON s.student_id = m.student_id
+GROUP BY
+    d.department_id,
+    d.department_name
+HAVING AVG(m.marks) > (
+    SELECT AVG(marks)
+    FROM Marks
+)
+;
 
+## Q20: Find the relationship between attendance and academic performance.
 
-
-
-
-
-
-
-
+SELECT
+    s.student_id,
+    s.student_name,
+    d.department_name,
+    ROUND(AVG(m.marks), 2) AS average_marks,
+    a.attendance_percentage,
+    CASE
+        WHEN a.attendance_percentage >= 90 THEN 'Excellent'
+        WHEN a.attendance_percentage >= 75 THEN 'Good'
+        ELSE 'Poor'
+    END AS attendance_category
+FROM Students s
+JOIN Departments d
+    ON s.department_id = d.department_id
+JOIN Marks m
+    ON s.student_id = m.student_id
+JOIN Attendance a
+    ON s.student_id = a.student_id
+GROUP BY
+    s.student_id,
+    s.student_name,
+    d.department_name,
+    a.attendance_percentage;
 
 
 
